@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { ShoppingBag, Search, Menu, Heart, ArrowUpRight, Plus, X, Sparkles } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
+import AdminPanel from './Admin';
 
 type Product = {
   id: string;
@@ -22,7 +23,7 @@ type Product = {
 };
 const tones = ['#38224b', '#6c354f', '#40301e', '#b9a98f', '#8a552c', '#b7798b'];
 
-export default function App() {
+function Storefront() {
   const [products, setProducts] = useState<Product[]>([]);
   const [cart, setCart] = useState<Product[]>([]);
   const [liked, setLiked] = useState<string[]>([]);
@@ -183,4 +184,9 @@ export default function App() {
       </>}
     </aside></div>}
   </div>;
+}
+
+
+export default function App() {
+  return window.location.pathname.startsWith('/admin') ? <AdminPanel /> : <Storefront />;
 }

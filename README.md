@@ -1,6 +1,20 @@
 # PARFESSENCE Store
 
-Repository for the PARFESSENCE perfume e-commerce project.
+Responsive perfume storefront prototype built with React, TypeScript and Vite.
 
-## Status
-Initial repository setup. Application source files will be added in the next deployment step.
+## Run locally
+```bash
+npm install
+npm run dev
+```
+
+## Build
+```bash
+npm run build
+```
+
+## Deployment
+Cloudflare Pages: build command `npm run build`, output directory `dist`.
+
+## Notes
+This is a front-end demo. Product data is sample content; checkout is not connected to a payment provider. Supabase credentials are not configured.

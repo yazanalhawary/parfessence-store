@@ -1,50 +1,186 @@
-import { useMemo, useState, type CSSProperties } from 'react';
-import { ShoppingBag, Search, Menu, Heart, ArrowUpRight, Plus, Minus, X, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { ShoppingBag, Search, Menu, Heart, ArrowUpRight, Plus, X, Sparkles } from 'lucide-react';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
 
-type Product = { id:number; name:string; family:string; notes:string; price:number; old?:number; tag?:string; tone:string };
-const products:Product[] = [
- {id:1,name:'ÉCLAT NOIR',family:'Woody · Amber',notes:'Black pepper, cedarwood, amber resin',price:89,old:110,tag:'BESTSELLER',tone:'#38224b'},
- {id:2,name:'VELVET ROSE',family:'Floral · Musk',notes:'Damask rose, pink pepper, white musk',price:76,tag:'NEW ARRIVAL',tone:'#6c354f'},
- {id:3,name:'OUD ROYALE',family:'Oud · Spicy',notes:'Oud wood, saffron, smoky vanilla',price:125,tone:'#40301e'},
- {id:4,name:'BLANC ABSOLU',family:'Fresh · Citrus',notes:'Bergamot, neroli, clean white woods',price:82,tone:'#b9a98f'},
- {id:5,name:'AMBRE DORÉ',family:'Amber · Gourmand',notes:'Golden amber, tonka bean, warm vanilla',price:95,tone:'#8a552c'},
- {id:6,name:'SILK BLOOM',family:'Floral · Fresh',notes:'Peony, pear, soft cashmere musk',price:79,tone:'#b7798b'}
-];
-export default function App(){
- const [cart,setCart]=useState<number[]>([]); const [liked,setLiked]=useState<number[]>([]); const [query,setQuery]=useState(''); const [filter,setFilter]=useState('All'); const [drawer,setDrawer]=useState(false); const [mobile,setMobile]=useState(false); const [customerName,setCustomerName]=useState(''); const [customerPhone,setCustomerPhone]=useState(''); const [customerAddress,setCustomerAddress]=useState(''); const [orderNotes,setOrderNotes]=useState('');
- const shown=useMemo(()=>products.filter(p=>(filter==='All'||p.family.toLowerCase().includes(filter.toLowerCase()))&&(p.name+p.notes).toLowerCase().includes(query.toLowerCase())),[filter,query]);
- const money=(n:number)=>'
- return <div className="site">
-  <div className="topline">COMPLIMENTARY DELIVERY ON ORDERS OVER $120 <span>·</span> DISCOVER YOUR SIGNATURE</div>
-  <header className="nav"><button className="iconbtn mobileOnly" onClick={()=>setMobile(!mobile)}><Menu/></button><a className="wordmark" href="#">PARFESSENCE<span>THE ART OF SCENT</span></a><nav className={mobile?'navlinks open':'navlinks'}><a href="#collection">SHOP ALL</a><a href="#story">OUR PHILOSOPHY</a><a href="#journal">THE SCENT JOURNAL</a></nav><div className="navtools"><button className="iconbtn" onClick={()=>document.getElementById('search')?.focus()} aria-label="Search"><Search/></button><button className="iconbtn" onClick={()=>setDrawer(true)} aria-label="Cart"><ShoppingBag/><i>{cart.length}</i></button></div></header>
-  <main>
-   <section className="hero"><div className="heroCopy"><p className="eyebrow"><Sparkles size={13}/> A NEW LANGUAGE OF FRAGRANCE</p><h1>Leave a<br/><em>lasting</em> impression.</h1><p className="heroText">Scent is the most intimate form of expression. Discover fragrances composed to become part of your story.</p><a className="goldbtn" href="#collection">EXPLORE THE COLLECTION <ArrowUpRight size={16}/></a><div className="heroFoot"><span>01 / 03</span><span>CRAFTED TO BE REMEMBERED</span></div></div><div className="heroArt"><div className="halo"></div><div className="bottle"><div className="cap"></div><div className="neck"></div><div className="glass"><div className="liquid"></div><div className="labelBottle"><small>PARFESSENCE</small><b>NO. 01</b><small>EAU DE PARFUM</small></div></div></div><div className="artCaption">THE SIGNATURE COLLECTION <span>01 — 06</span></div></div></section>
-   <section className="intro" id="story"><span>01 — OUR PHILOSOPHY</span><p>Not simply a fragrance.<br/><em>A presence.</em></p><span>SCENT, WITH INTENTION.</span></section>
-   <section className="collection" id="collection"><div className="sectionHead"><div><p className="eyebrow">THE PARFESSENCE EDIT</p><h2>Find your <em>essence.</em></h2></div><p>Compositions for every mood,<br/>moment and memory.</p></div>
-    <div className="filters"><div className="filterBtns">{['All','Woody','Floral','Oud','Fresh','Amber'].map(x=><button className={filter===x?'active':''} onClick={()=>setFilter(x)} key={x}>{x}</button>)}</div><label className="searchbox"><Search size={15}/><input id="search" placeholder="Search fragrances..." value={query} onChange={e=>setQuery(e.target.value)}/></label></div>
-    <div className="products">{shown.map(p=><article className="product" key={p.id}><div className="productVisual" style={{'--tone':p.tone} as CSSProperties}><div className="productAura"></div><div className="miniBottle"><div className="miniCap"></div><div className="miniGlass"><span>PARFESSENCE</span><b>{p.name}</b><small>EAU DE PARFUM</small></div></div>{p.tag&&<span className="tag">{p.tag}</span>}<button className="like" onClick={()=>setLiked(v=>v.includes(p.id)?v.filter(x=>x!==p.id):[...v,p.id])}><Heart size={17} fill={liked.includes(p.id)?'currentColor':'none'}/></button><button className="quickAdd" onClick={()=>setCart(v=>[...v,p.id])}>ADD TO BAG <Plus size={14}/></button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.family}</p></div><strong>{money(p.price)}</strong></div><p className="notes">{p.notes}</p></article>)}</div>
-    {shown.length===0&&<p className="empty">No fragrances found. Try another search.</p>}
-   </section>
-   <section className="quote" id="journal"><p className="eyebrow">THE SCENT JOURNAL · 001</p><h2>“A fragrance is the<br/><em>invisible signature</em><br/>you leave behind.”</h2><a href="#collection">DISCOVER THE WORLD OF SCENT <ArrowUpRight size={15}/></a></section>
-  </main>
-  <footer><a className="wordmark" href="#">PARFESSENCE<span>THE ART OF SCENT</span></a><p>Crafted for the unforgettable.</p><small>© 2026 PARFESSENCE. ALL RIGHTS RESERVED.</small></footer>
-  {drawer&&<div className="overlay" onClick={()=>setDrawer(false)}><aside className="drawer" onClick={e=>e.stopPropagation()}><div className="drawerHead"><h2>Your bag <span>({cart.length})</span></h2><button className="iconbtn" onClick={()=>setDrawer(false)}><X/></button></div>{cart.length===0?<div className="emptyBag">Your bag is waiting for something unforgettable.</div>:<><div className="cartRows">{cart.map((id,i)=>{const p=products.find(x=>x.id===id)!;return <div className="cartRow" key={i}><div className="cartThumb" style={{background:p.tone}}></div><div><b>{p.name}</b><small>{p.family}</small><strong>{money(p.price)}</strong></div><button className="iconbtn" onClick={()=>setCart(v=>v.filter((_,j)=>j!==i))}><X size={16}/></button></div>})}</div><div className="subtotal"><span>Subtotal</span><b>{money(cart.reduce((s,id)=>s+products.find(p=>p.id===id)!.price,0))}</b></div><div className="orderForm"><h3>Delivery details</h3><input aria-label="Full name" placeholder="Full name" value={customerName} onChange={e=>setCustomerName(e.target.value)}/><input aria-label="Phone number" placeholder="Phone number" value={customerPhone} onChange={e=>setCustomerPhone(e.target.value)}/><textarea aria-label="Delivery address" placeholder="Delivery address" value={customerAddress} onChange={e=>setCustomerAddress(e.target.value)}/><textarea aria-label="Order notes" placeholder="Notes (optional)" value={orderNotes} onChange={e=>setOrderNotes(e.target.value)}/></div><button className="goldbtn checkout" onClick={sendOrder}>SEND ORDER VIA WHATSAPP <ArrowUpRight size={16}/></button></>}</aside></div>}
- </div>
-}+n.toFixed(2); const sendOrder=()=>{if(!customerName.trim()||!customerPhone.trim()||!customerAddress.trim()){alert('Please enter your name, phone number and delivery address.');return;}if(cart.length===0)return;const total=cart.reduce((s,id)=>s+products.find(p=>p.id===id)!.price,0);const lines=cart.map((id,i)=>{const p=products.find(x=>x.id===id)!;return `${i+1}. ${p.name} — ${money(p.price)}`;}).join('\n');const message=`Hello PARFESSENCE, I would like to place an order:\n\n${lines}\n\nTotal: ${money(total)}\n\nCustomer: ${customerName}\nPhone: ${customerPhone}\nDelivery address: ${customerAddress}\nNotes: ${orderNotes||'None'}`;window.open(`https://wa.me/963945009444?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');};
- return <div className="site">
-  <div className="topline">COMPLIMENTARY DELIVERY ON ORDERS OVER $120 <span>·</span> DISCOVER YOUR SIGNATURE</div>
-  <header className="nav"><button className="iconbtn mobileOnly" onClick={()=>setMobile(!mobile)}><Menu/></button><a className="wordmark" href="#">PARFESSENCE<span>THE ART OF SCENT</span></a><nav className={mobile?'navlinks open':'navlinks'}><a href="#collection">SHOP ALL</a><a href="#story">OUR PHILOSOPHY</a><a href="#journal">THE SCENT JOURNAL</a></nav><div className="navtools"><button className="iconbtn" onClick={()=>document.getElementById('search')?.focus()} aria-label="Search"><Search/></button><button className="iconbtn" onClick={()=>setDrawer(true)} aria-label="Cart"><ShoppingBag/><i>{cart.length}</i></button></div></header>
-  <main>
-   <section className="hero"><div className="heroCopy"><p className="eyebrow"><Sparkles size={13}/> A NEW LANGUAGE OF FRAGRANCE</p><h1>Leave a<br/><em>lasting</em> impression.</h1><p className="heroText">Scent is the most intimate form of expression. Discover fragrances composed to become part of your story.</p><a className="goldbtn" href="#collection">EXPLORE THE COLLECTION <ArrowUpRight size={16}/></a><div className="heroFoot"><span>01 / 03</span><span>CRAFTED TO BE REMEMBERED</span></div></div><div className="heroArt"><div className="halo"></div><div className="bottle"><div className="cap"></div><div className="neck"></div><div className="glass"><div className="liquid"></div><div className="labelBottle"><small>PARFESSENCE</small><b>NO. 01</b><small>EAU DE PARFUM</small></div></div></div><div className="artCaption">THE SIGNATURE COLLECTION <span>01 — 06</span></div></div></section>
-   <section className="intro" id="story"><span>01 — OUR PHILOSOPHY</span><p>Not simply a fragrance.<br/><em>A presence.</em></p><span>SCENT, WITH INTENTION.</span></section>
-   <section className="collection" id="collection"><div className="sectionHead"><div><p className="eyebrow">THE PARFESSENCE EDIT</p><h2>Find your <em>essence.</em></h2></div><p>Compositions for every mood,<br/>moment and memory.</p></div>
-    <div className="filters"><div className="filterBtns">{['All','Woody','Floral','Oud','Fresh','Amber'].map(x=><button className={filter===x?'active':''} onClick={()=>setFilter(x)} key={x}>{x}</button>)}</div><label className="searchbox"><Search size={15}/><input id="search" placeholder="Search fragrances..." value={query} onChange={e=>setQuery(e.target.value)}/></label></div>
-    <div className="products">{shown.map(p=><article className="product" key={p.id}><div className="productVisual" style={{'--tone':p.tone} as CSSProperties}><div className="productAura"></div><div className="miniBottle"><div className="miniCap"></div><div className="miniGlass"><span>PARFESSENCE</span><b>{p.name}</b><small>EAU DE PARFUM</small></div></div>{p.tag&&<span className="tag">{p.tag}</span>}<button className="like" onClick={()=>setLiked(v=>v.includes(p.id)?v.filter(x=>x!==p.id):[...v,p.id])}><Heart size={17} fill={liked.includes(p.id)?'currentColor':'none'}/></button><button className="quickAdd" onClick={()=>setCart(v=>[...v,p.id])}>ADD TO BAG <Plus size={14}/></button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.family}</p></div><strong>{money(p.price)}</strong></div><p className="notes">{p.notes}</p></article>)}</div>
-    {shown.length===0&&<p className="empty">No fragrances found. Try another search.</p>}
-   </section>
-   <section className="quote" id="journal"><p className="eyebrow">THE SCENT JOURNAL · 001</p><h2>“A fragrance is the<br/><em>invisible signature</em><br/>you leave behind.”</h2><a href="#collection">DISCOVER THE WORLD OF SCENT <ArrowUpRight size={15}/></a></section>
-  </main>
-  <footer><a className="wordmark" href="#">PARFESSENCE<span>THE ART OF SCENT</span></a><p>Crafted for the unforgettable.</p><small>© 2026 PARFESSENCE. ALL RIGHTS RESERVED.</small></footer>
-  {drawer&&<div className="overlay" onClick={()=>setDrawer(false)}><aside className="drawer" onClick={e=>e.stopPropagation()}><div className="drawerHead"><h2>Your bag <span>({cart.length})</span></h2><button className="iconbtn" onClick={()=>setDrawer(false)}><X/></button></div>{cart.length===0?<div className="emptyBag">Your bag is waiting for something unforgettable.</div>:<><div className="cartRows">{cart.map((id,i)=>{const p=products.find(x=>x.id===id)!;return <div className="cartRow" key={i}><div className="cartThumb" style={{background:p.tone}}></div><div><b>{p.name}</b><small>{p.family}</small><strong>{money(p.price)}</strong></div><button className="iconbtn" onClick={()=>setCart(v=>v.filter((_,j)=>j!==i))}><X size={16}/></button></div>})}</div><div className="subtotal"><span>Subtotal</span><b>{money(cart.reduce((s,id)=>s+products.find(p=>p.id===id)!.price,0))}</b></div><button className="goldbtn checkout" onClick={()=>alert('Checkout demo — connect your payment provider to accept orders.')}>CONTINUE TO CHECKOUT <ArrowUpRight size={16}/></button></>}</aside></div>}
- </div>
+type Product = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  brand: string | null;
+  notes_top: string[];
+  notes_heart: string[];
+  notes_base: string[];
+  price: number;
+  compare_at_price: number | null;
+  currency: string;
+  size_ml: number | null;
+  stock_quantity: number;
+  image_url: string | null;
+  is_featured: boolean;
+  category: { name: string } | null;
+};
+const tones = ['#38224b', '#6c354f', '#40301e', '#b9a98f', '#8a552c', '#b7798b'];
+
+export default function App() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [cart, setCart] = useState<Product[]>([]);
+  const [liked, setLiked] = useState<string[]>([]);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('All');
+  const [drawer, setDrawer] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerCity, setCustomerCity] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
+  const [orderNotes, setOrderNotes] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    async function loadProducts() {
+      if (!supabase) {
+        setLoadError('Store connection is not configured yet.');
+        setLoading(false);
+        return;
+      }
+      const { data, error } = await supabase
+        .from('products')
+        .select('id,name,slug,description,brand,notes_top,notes_heart,notes_base,price,compare_at_price,currency,size_ml,stock_quantity,image_url,is_featured,categories(name)')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false });
+      if (!alive) return;
+      if (error) setLoadError(error.message);
+      else setProducts((data ?? []).map((item: any) => ({ ...item, category: Array.isArray(item.categories) ? item.categories[0] ?? null : item.categories })));
+      setLoading(false);
+    }
+    loadProducts();
+    return () => { alive = false; };
+  }, []);
+
+  const categories = useMemo(() => ['All', ...Array.from(new Set(products.map(p => p.category?.name).filter(Boolean) as string[]))], [products]);
+  const shown = useMemo(() => products.filter(p =>
+    (filter === 'All' || p.category?.name === filter) &&
+    (p.name + ' ' + (p.description ?? '') + ' ' + p.brand).toLowerCase().includes(query.toLowerCase())
+  ), [products, filter, query]);
+  const subtotal = cart.reduce((sum, p) => sum + Number(p.price), 0);
+  const money = (value: number, currency = cart[0]?.currency || products[0]?.currency || 'SYP') =>
+    new Intl.NumberFormat('en-US', { style: 'currency', currency: currency === 'SYP' ? 'SYP' : currency, maximumFractionDigits: 2 }).format(value);
+
+  const sendOrder = async () => {
+    if (!customerName.trim() || !customerPhone.trim() || !customerAddress.trim()) {
+      alert('Please enter your name, phone number and delivery address.');
+      return;
+    }
+    if (!supabase || cart.length === 0 || sending) return;
+    setSending(true);
+    try {
+      const currency = cart[0].currency || 'SYP';
+      const { data: order, error: orderError } = await supabase.from('orders').insert({
+        customer_name: customerName.trim(),
+        phone: customerPhone.trim(),
+        city: customerCity.trim() || null,
+        address: customerAddress.trim(),
+        notes: orderNotes.trim() || null,
+        subtotal,
+        delivery_fee: 0,
+        total: subtotal,
+        currency,
+        status: 'pending'
+      }).select('id,order_number').single();
+      if (orderError) throw orderError;
+
+      const items = cart.map(product => ({
+        order_id: order.id,
+        product_id: product.id,
+        product_name: product.name,
+        unit_price: Number(product.price),
+        quantity: 1,
+        line_total: Number(product.price)
+      }));
+      const { error: itemsError } = await supabase.from('order_items').insert(items);
+      if (itemsError) throw itemsError;
+
+      const lines = cart.map((p, i) => `${i + 1}. ${p.name} — ${money(Number(p.price), p.currency)}`).join('\n');
+      const message = `Hello PARFESSENCE, I would like to confirm order #${order.order_number}:\n\n${lines}\n\nTotal: ${money(subtotal, currency)}\n\nCustomer: ${customerName}\nPhone: ${customerPhone}\nCity: ${customerCity || 'Not specified'}\nAddress: ${customerAddress}\nNotes: ${orderNotes || 'None'}`;
+      window.location.href = `https://wa.me/963945009444?text=${encodeURIComponent(message)}`;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not submit your order.';
+      alert(`Order could not be saved: ${message}`);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return <div className="site">
+    <div className="topline">COMPLIMENTARY DELIVERY ON ORDERS OVER $120 <span>·</span> DISCOVER YOUR SIGNATURE</div>
+    <header className="nav">
+      <button className="iconbtn mobileOnly" onClick={() => setMobile(!mobile)} aria-label="Toggle menu"><Menu /></button>
+      <a className="wordmark" href="#">PARFESSENCE<span>THE ART OF SCENT</span></a>
+      <nav className={mobile ? 'navlinks open' : 'navlinks'}>
+        <a href="#collection">SHOP ALL</a><a href="#story">OUR PHILOSOPHY</a><a href="#journal">THE SCENT JOURNAL</a>
+      </nav>
+      <div className="navtools">
+        <button className="iconbtn" onClick={() => document.getElementById('search')?.focus()} aria-label="Search"><Search /></button>
+        <button className="iconbtn" onClick={() => setDrawer(true)} aria-label="Cart"><ShoppingBag /><i>{cart.length}</i></button>
+      </div>
+    </header>
+    <main>
+      <section className="hero">
+        <div className="heroCopy">
+          <p className="eyebrow"><Sparkles size={13} /> A NEW LANGUAGE OF FRAGRANCE</p>
+          <h1>Leave a<br /><em>lasting</em> impression.</h1>
+          <p className="heroText">Scent is the most intimate form of expression. Discover fragrances composed to become part of your story.</p>
+          <a className="goldbtn" href="#collection">EXPLORE THE COLLECTION <ArrowUpRight size={16} /></a>
+          <div className="heroFoot"><span>01 / 03</span><span>CRAFTED TO BE REMEMBERED</span></div>
+        </div>
+        <div className="heroArt"><div className="halo" /><div className="bottle"><div className="cap" /><div className="neck" /><div className="glass"><div className="liquid" /><div className="labelBottle"><small>PARFESSENCE</small><b>NO. 01</b><small>EAU DE PARFUM</small></div></div></div><div className="artCaption">THE SIGNATURE COLLECTION <span>01 — 06</span></div></div>
+      </section>
+      <section className="intro" id="story"><span>01 — OUR PHILOSOPHY</span><p>Not simply a fragrance.<br /><em>A presence.</em></p><span>SCENT, WITH INTENTION.</span></section>
+      <section className="collection" id="collection">
+        <div className="sectionHead"><div><p className="eyebrow">THE PARFESSENCE EDIT</p><h2>Find your <em>essence.</em></h2></div><p>Compositions for every mood,<br />moment and memory.</p></div>
+        <div className="filters">
+          <div className="filterBtns">{categories.map(category => <button className={filter === category ? 'active' : ''} onClick={() => setFilter(category)} key={category}>{category}</button>)}</div>
+          <label className="searchbox"><Search size={15} /><input id="search" placeholder="Search fragrances..." value={query} onChange={e => setQuery(e.target.value)} /></label>
+        </div>
+        {!isSupabaseConfigured && <p className="empty">Store database configuration is required before products can load.</p>}
+        {loading && <p className="empty">Loading the collection...</p>}
+        {loadError && isSupabaseConfigured && <p className="empty">Unable to load products: {loadError}</p>}
+        {!loading && !loadError && <div className="products">
+          {shown.map((p, index) => <article className="product" key={p.id}>
+            <div className="productVisual" style={{ '--tone': tones[index % tones.length] } as CSSProperties}>
+              <div className="productAura" />
+              {p.image_url ? <img src={p.image_url} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div className="miniBottle"><div className="miniCap" /><div className="miniGlass"><span>PARFESSENCE</span><b>{p.name}</b><small>EAU DE PARFUM</small></div></div>}
+              {p.is_featured && <span className="tag">FEATURED</span>}
+              <button className="like" onClick={() => setLiked(v => v.includes(p.id) ? v.filter(x => x !== p.id) : [...v, p.id])}><Heart size={17} fill={liked.includes(p.id) ? 'currentColor' : 'none'} /></button>
+              <button className="quickAdd" disabled={p.stock_quantity < 1} onClick={() => setCart(v => [...v, p])}>{p.stock_quantity > 0 ? <>ADD TO BAG <Plus size={14} /></> : 'OUT OF STOCK'}</button>
+            </div>
+            <div className="productInfo"><div><h3>{p.name}</h3><p>{p.category?.name ?? p.brand ?? 'PARFESSENCE'}</p></div><strong>{money(Number(p.price), p.currency)}</strong></div>
+            <p className="notes">{p.description || [...p.notes_top, ...p.notes_heart, ...p.notes_base].join(' · ')}</p>
+          </article>)}
+        </div>}
+        {!loading && !loadError && shown.length === 0 && <p className="empty">No fragrances found. Add products from the admin dashboard or try another search.</p>}
+      </section>
+      <section className="quote" id="journal"><p className="eyebrow">THE SCENT JOURNAL · 001</p><h2>“A fragrance is the<br /><em>invisible signature</em><br />you leave behind.”</h2><a href="#collection">DISCOVER THE WORLD OF SCENT <ArrowUpRight size={15} /></a></section>
+    </main>
+    <footer><a className="wordmark" href="#">PARFESSENCE<span>THE ART OF SCENT</span></a><p>Crafted for the unforgettable.</p><small>© 2026 PARFESSENCE. ALL RIGHTS RESERVED.</small></footer>
+    {drawer && <div className="overlay" onClick={() => setDrawer(false)}><aside className="drawer" onClick={e => e.stopPropagation()}>
+      <div className="drawerHead"><h2>Your bag <span>({cart.length})</span></h2><button className="iconbtn" onClick={() => setDrawer(false)}><X /></button></div>
+      {cart.length === 0 ? <div className="emptyBag">Your bag is waiting for something unforgettable.</div> : <>
+        <div className="cartRows">{cart.map((p, i) => <div className="cartRow" key={`${p.id}-${i}`}><div className="cartThumb" style={{ background: tones[i % tones.length] }} /><div><b>{p.name}</b><small>{p.category?.name ?? p.brand}</small><strong>{money(Number(p.price), p.currency)}</strong></div><button className="iconbtn" onClick={() => setCart(v => v.filter((_, j) => j !== i))}><X size={16} /></button></div>)}</div>
+        <div className="subtotal"><span>Subtotal</span><b>{money(subtotal)}</b></div>
+        <div className="orderForm"><h3>Delivery details</h3>
+          <input aria-label="Full name" placeholder="Full name" value={customerName} onChange={e => setCustomerName(e.target.value)} />
+          <input aria-label="Phone number" placeholder="Phone number" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} />
+          <input aria-label="City" placeholder="City" value={customerCity} onChange={e => setCustomerCity(e.target.value)} />
+          <textarea aria-label="Delivery address" placeholder="Delivery address" value={customerAddress} onChange={e => setCustomerAddress(e.target.value)} />
+          <textarea aria-label="Order notes" placeholder="Notes (optional)" value={orderNotes} onChange={e => setOrderNotes(e.target.value)} />
+        </div>
+        <button className="goldbtn checkout" disabled={sending} onClick={sendOrder}>{sending ? 'SAVING ORDER...' : 'SAVE ORDER & CONTINUE TO WHATSAPP'} <ArrowUpRight size={16} /></button>
+      </>}
+    </aside></div>}
+  </div>;
 }

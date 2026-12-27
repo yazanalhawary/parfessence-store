@@ -30,3 +30,37 @@
 @media(max-width:850px){.hero{grid-template-columns:1fr;min-height:unset}.heroCopy{padding:76px 9% 28px}.heroArt{min-height:470px}.heroPhotoFrame{width:min(72%,410px);height:430px;min-height:0}.artCaption{bottom:24px}}
 @media(max-width:520px){.heroCopy{padding:62px 7% 20px}.hero h1{font-size:clamp(54px,15vw,76px)}.heroArt{min-height:390px}.heroPhotoFrame{width:min(76%,330px);height:355px}.artCaption{left:7%;right:7%;font-size:7px;letter-spacing:1.2px}}
 @media(prefers-reduced-motion:reduce){.hero:before{animation:none!important}.heroCopy .goldbtn,.heroPhotoFrame{transition:none!important}}
+
+/* Product discovery, fragrance detail and dedicated ordering */
+.detailsLink{display:inline-flex;align-items:center;gap:8px;margin-top:13px;padding:0 0 7px;border:0;border-bottom:1px solid #d9ad35;background:transparent;color:#4b2860;font:9px 'DM Sans';letter-spacing:1.3px;cursor:pointer;transition:gap .25s,color .25s}
+.detailsLink:hover{gap:14px;color:#8a552c}
+.orderSection{display:grid;grid-template-columns:1.1fr .9fr;gap:8%;align-items:center;padding:105px 12%;background:radial-gradient(ellipse at 80% 50%,#432452,#211629 65%,#17121c);color:#f9f6f1}
+.orderIntro .eyebrow{color:#e8d6a5}
+.orderIntro h2{font:400 clamp(42px,5vw,66px)/.98 'Cormorant Garamond';margin:22px 0}
+.orderIntro h2 em{color:#d9ad35}
+.orderIntro>p:last-child{max-width:390px;color:#c7bacb;font-size:12px;line-height:2}
+.orderSelector{padding:30px;border:1px solid #d9ad3555;background:#ffffff08;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:15px}
+.orderSelector label{font-size:9px;letter-spacing:2px;color:#e8d6a5}
+.orderSelector select{width:100%;padding:15px 12px;background:#f9f6f1;color:#211629;border:1px solid #d9ad35;font:12px 'DM Sans';outline-color:#d9ad35}
+.orderSelector .goldbtn{width:100%}
+.orderSelector .goldbtn:disabled{opacity:.45;cursor:not-allowed}
+.orderSelector>span{font-size:9px;color:#b8a8b9;line-height:1.6}
+.detailOverlay{align-items:center;justify-content:center;padding:24px;overflow:auto}
+.detailModal{position:relative;width:min(900px,100%);max-height:min(760px,92vh);overflow:auto;display:grid;grid-template-columns: .9fr 1.1fr;background:#f9f6f1;color:#211629;box-shadow:0 30px 100px #0009}
+.detailClose{position:absolute;right:14px;top:14px;z-index:2;color:#211629;background:#ffffffcc;border-radius:50%}
+.detailVisual{min-height:540px;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--tone),white 25%),var(--tone) 48%,#211629 100%);display:grid;place-items:center;overflow:hidden}
+.detailVisual>img{width:100%;height:100%;min-height:540px;object-fit:cover}
+.detailCopy{padding:55px 48px;display:flex;flex-direction:column;align-items:flex-start}
+.detailCopy .eyebrow{color:#8a6423}
+.detailCopy h2{font:500 43px/1.02 'Cormorant Garamond';margin:18px 0 5px}
+.detailBrand{margin:0;color:#8b7d8e;font-size:10px;letter-spacing:1.5px}
+.detailPrice{font:24px 'Cormorant Garamond';margin:24px 0 12px}
+.detailDescription{font-size:12px;line-height:1.9;color:#6e626e}
+.noteGroups{width:100%;display:grid;gap:14px;margin:12px 0 18px}
+.noteGroups>div{border-top:1px solid #e3d9e3;padding-top:11px}
+.noteGroups span,.detailSize{font-size:8px;letter-spacing:1.6px;color:#8a6423}
+.noteGroups p{margin:6px 0 0;font:16px 'Cormorant Garamond';color:#403344}
+.detailSize{margin:5px 0 20px;color:#786b79}
+.detailAdd{margin-top:auto}
+@media(max-width:760px){.orderSection{grid-template-columns:1fr;gap:28px;padding:75px 7%}.orderSelector{padding:22px}.detailModal{grid-template-columns:1fr;max-height:92vh}.detailVisual,.detailVisual>img{min-height:280px;height:280px}.detailCopy{padding:30px 24px}.detailCopy h2{font-size:36px}}
+@media(prefers-reduced-motion:reduce){.detailsLink{transition:none}}

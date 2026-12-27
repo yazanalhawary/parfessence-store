@@ -35,6 +35,9 @@ export default function AdminPanel() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
+  const [isRecoveryFlow, setIsRecoveryFlow] = useState(() => new URLSearchParams(window.location.search).has('reset-password') || window.location.hash.includes('type=recovery'));
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [tab, setTab] = useState<'overview' | 'products' | 'categories' | 'orders'>('overview');
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -62,7 +65,8 @@ export default function AdminPanel() {
       setSession(data.session);
       setAuthLoading(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') setIsRecoveryFlow(true);
       setSession(nextSession);
       if (!nextSession) { setAuthorized(false); setProducts([]); setCategories([]); setOrders([]); }
     });
@@ -114,7 +118,34 @@ export default function AdminPanel() {
     else setSession(data.session);
   };
 
-  const signOut = async () => { await supabase?.auth.signOut(); setSession(null); setAuthorized(false); };
+  const sendPasswordRecovery = async () => {
+    if (!supabase || !email.trim()) { setAuthError('Enter your email address first.'); return; }
+    setSaving(true); setAuthError('');
+    const { error: recoveryError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/admin?reset-password=true`
+    });
+    setSaving(false);
+    if (recoveryError) setAuthError(recoveryError.message);
+    else setAuthError('Password reset email sent. Open the link in your email to set a new password.');
+  };
+
+  const saveNewPassword = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    if (newPassword.length < 8) { setAuthError('Password must be at least 8 characters.'); return; }
+    if (newPassword !== confirmPassword) { setAuthError('The passwords do not match.'); return; }
+    setSaving(true); setAuthError('');
+    const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+    setSaving(false);
+    if (updateError) setAuthError(updateError.message);
+    else {
+      setIsRecoveryFlow(false); setNewPassword(''); setConfirmPassword('');
+      window.history.replaceState({}, document.title, '/admin');
+      setNotice('Password updated successfully. You can now use it to sign in.');
+    }
+  };
+
+  const signOut = async () => { await supabase?.auth.signOut(); setSession(null); setAuthorized(false); setIsRecoveryFlow(false); };
 
   const openNewProduct = () => { setEditing(null); setProductForm({ ...blankProduct }); setProductModal(true); };
   const openEditProduct = (p: Product) => {
@@ -180,7 +211,8 @@ export default function AdminPanel() {
 
   if (authLoading || checking) return <div className="adminLoading">PARFESSENCE <span>Verifying secure access…</span></div>;
   if (!supabase) return <div className="adminLogin"><div className="adminLoginCard"><h1>PARFESSENCE</h1><p>Database connection is not configured.</p></div></div>;
-  if (!session) return <div className="adminLogin"><form className="adminLoginCard" onSubmit={signIn}><div className="adminMark">P.</div><p className="adminEyebrow">PRIVATE STORE ACCESS</p><h1>Welcome back.</h1><p className="adminMuted">Sign in to manage your fragrance store.</p>{authError && <div className="adminAlert">{authError}</div>}<label>Email address<input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} placeholder="admin@example.com" /></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" /></label><button className="adminPrimary" disabled={saving}>{saving ? 'SIGNING IN…' : 'SIGN IN TO DASHBOARD'}</button><a href="/" className="adminBack">← Back to storefront</a></form></div>;
+  if (isRecoveryFlow) return <div className="adminLogin"><form className="adminLoginCard" onSubmit={saveNewPassword}><div className="adminMark">P.</div><p className="adminEyebrow">ACCOUNT SECURITY</p><h1>Set your password.</h1><p className="adminMuted">Choose a new password for your PARFESSENCE administrator account.</p>{authError && <div className="adminAlert">{authError}</div>}<label>New password<input type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="At least 8 characters" /></label><label>Confirm new password<input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Repeat your new password" /></label><button className="adminPrimary" disabled={saving}>{saving ? 'SAVING…' : 'SAVE NEW PASSWORD'}</button></form></div>;
+  if (!session) return <div className="adminLogin"><form className="adminLoginCard" onSubmit={signIn}><div className="adminMark">P.</div><p className="adminEyebrow">PRIVATE STORE ACCESS</p><h1>Welcome back.</h1><p className="adminMuted">Sign in to manage your fragrance store.</p>{authError && <div className="adminAlert">{authError}</div>}<label>Email address<input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} placeholder="admin@example.com" /></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" /></label><button className="adminPrimary" disabled={saving}>{saving ? 'SIGNING IN…' : 'SIGN IN TO DASHBOARD'}</button><button type="button" className="adminBack" onClick={sendPasswordRecovery} disabled={saving}>Forgot password? Send reset link</button><a href="/" className="adminBack">← Back to storefront</a></form></div>;
   if (!authorized) return <div className="adminLogin"><div className="adminLoginCard"><div className="adminMark">P.</div><h1>Access restricted</h1><p className="adminMuted">{authError || 'Your account does not have administrator access.'}</p><button className="adminPrimary" onClick={signOut}>SIGN OUT</button></div></div>;
 
   return <div className="adminShell">

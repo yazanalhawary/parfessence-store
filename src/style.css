@@ -64,3 +64,10 @@
 .detailAdd{margin-top:auto}
 @media(max-width:760px){.orderSection{grid-template-columns:1fr;gap:28px;padding:75px 7%}.orderSelector{padding:22px}.detailModal{grid-template-columns:1fr;max-height:92vh}.detailVisual,.detailVisual>img{min-height:280px;height:280px}.detailCopy{padding:30px 24px}.detailCopy h2{font-size:36px}}
 @media(prefers-reduced-motion:reduce){.detailsLink{transition:none}}
+
+/* Collection controls and resilient product data */
+.collectionTools{display:flex;align-items:center;gap:22px}.sortbox{display:flex;align-items:center;gap:8px;color:#8a8189}.sortbox span{font-size:8px;letter-spacing:1.4px}.sortbox select{border:0;background:transparent;color:#4b2860;font:10px 'DM Sans';outline-color:#d9ad35;max-width:155px;cursor:pointer}.productVisual>img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}.product:hover .productVisual>img{transform:scale(1.045)}.productVisual:has(>img){background:#25182c}
+@media(max-width:760px){.filters{align-items:flex-start;gap:14px;flex-direction:column}.filterBtns{max-width:100%;overflow-x:auto;padding-bottom:4px}.collectionTools{width:100%;justify-content:space-between;gap:10px}.sortbox select{max-width:130px}.searchbox input{width:min(34vw,160px)}}
+
+/* Quantity-aware cart */
+.cartRow{align-items:flex-start}.cartThumb{overflow:hidden;flex:none}.cartThumb img{width:100%;height:100%;object-fit:cover}.cartLineInfo{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.cartLineInfo>b{font-size:11px;color:#302238}.cartLineInfo>small{font-size:9px;color:#8b7d8e}.cartLineInfo>strong{font:17px 'Cormorant Garamond';color:#4b2860}.quantityControl{display:inline-flex;align-items:center;gap:0;margin-top:5px;border:1px solid #e3d9e3;border-radius:4px;overflow:hidden}.quantityControl button{width:29px;height:27px;border:0;background:#fff;color:#4b2860;font-size:16px;cursor:pointer}.quantityControl button:disabled{opacity:.3;cursor:not-allowed}.quantityControl span{min-width:28px;text-align:center;font-size:10px;color:#302238}.checkout:disabled{opacity:.55;cursor:wait}

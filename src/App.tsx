@@ -3,6 +3,7 @@ import { ShoppingBag, Search, Menu, Heart, ArrowUpRight, Plus, X, Sparkles } fro
 import { motion } from 'framer-motion';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import AdminPanel from './Admin';
+import EditorialSections from './sections/EditorialSections';
 
 type Product = {
   id: string;
@@ -158,6 +159,7 @@ function Storefront() {
         </motion.div>
       </motion.section>
       <motion.section className="intro" id="story" initial={{ opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.8, ease: "easeOut" }}><span>01 — OUR PHILOSOPHY</span><p>Not simply a fragrance.<br /><em>A presence.</em></p><span>SCENT, WITH INTENTION.</span></motion.section>
+      <EditorialSections />
       <motion.section className="collection" id="collection" initial={{ opacity: 0, y: 45 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.85, ease: "easeOut" }}>
         <div className="sectionHead"><div><p className="eyebrow">THE PARFESSENCE EDIT</p><h2>Find your <em>essence.</em></h2></div><p>Compositions for every mood,<br />moment and memory.</p></div>
         <div className="filters">

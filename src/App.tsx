@@ -191,7 +191,7 @@ function Storefront() {
       <button className="iconbtn mobileOnly" onClick={() => setMobile(!mobile)} aria-label="Toggle menu"><Menu /></button>
       <a className="wordmark" href="#">PARFESSENCE<span>THE ART OF SCENT</span></a>
       <nav className={mobile ? 'navlinks open' : 'navlinks'}>
-        <a href="#collection">SHOP ALL</a><a href="#story">OUR PHILOSOPHY</a><a href="#order">ORDER NOW</a><a href="#journal">THE SCENT JOURNAL</a>
+        <a href="#collection">SHOP ALL</a><a href="#families-title">FRAGRANCE FAMILIES</a><a href="#story">OUR APPROACH</a><a href="#collection">ORDER NOW</a>
       </nav>
       <div className="navtools">
         <button className="iconbtn" onClick={() => document.getElementById('search')?.focus()} aria-label="Search"><Search /></button>
@@ -223,8 +223,7 @@ function Storefront() {
           <div className="artCaption">THE SIGNATURE COLLECTION <span>01 — 06</span></div>
         </motion.div>
       </motion.section>
-      <motion.section className="intro" id="story" initial={{ opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.8, ease: "easeOut" }}><span>01 — OUR PHILOSOPHY</span><p>Not simply a fragrance.<br /><em>A presence.</em></p><span>SCENT, WITH INTENTION.</span></motion.section>
-      <EditorialSections />
+      
       <motion.section className="collection" id="collection" initial={{ opacity: 0, y: 45 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.85, ease: "easeOut" }}>
         <div className="sectionHead"><div><p className="eyebrow">THE PARFESSENCE EDIT</p><h2>Find your <em>essence.</em></h2></div><p>Compositions for every mood,<br />moment and memory.</p></div>
         <div className="filters">
@@ -252,25 +251,7 @@ function Storefront() {
         </div>}
         {!loading && !loadError && shown.length === 0 && <p className="empty">No fragrances found. Add products from the admin dashboard or try another search.</p>}
       </motion.section>
-      <motion.section className="orderSection" id="order" initial={{ opacity: 0, y: 42 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, ease: "easeOut" }}>
-        <div className="orderIntro">
-          <p className="eyebrow">A PERSONALIZED EXPERIENCE</p>
-          <h2>Your next signature<br /><em>starts here.</em></h2>
-          <p>Choose the fragrance that speaks to you. We’ll guide you through a simple, personal ordering experience.</p>
-        </div>
-        <div className="orderSelector">
-          <label htmlFor="order-fragrance">SELECT YOUR FRAGRANCE</label>
-          <select id="order-fragrance" value={orderProductId} onChange={e => setOrderProductId(e.target.value)}>
-            <option value="">Choose a fragrance</option>
-            {products.map(p => <option key={p.id} value={p.id}>{p.name} — {money(Number(p.price), p.currency)}</option>)}
-          </select>
-          <button className="goldbtn" disabled={!orderProductId} onClick={() => { const chosen = products.find(p => p.id === orderProductId); if (chosen) { addToCart(chosen); setDrawer(true); } }}>
-            CONTINUE TO ORDER <ArrowUpRight size={16} />
-          </button>
-          <span>Secure your selection, then add delivery details.</span>
-        </div>
-      </motion.section>
-      <motion.section className="quote" id="journal" initial={{ opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.8, ease: "easeOut" }}><p className="eyebrow">THE SCENT JOURNAL · 001</p><h2>“A fragrance is the<br /><em>invisible signature</em><br />you leave behind.”</h2><a href="#collection">DISCOVER THE WORLD OF SCENT <ArrowUpRight size={15} /></a></motion.section>
+      <EditorialSections />
     </main>
     <footer><a className="wordmark" href="#">PARFESSENCE<span>THE ART OF SCENT</span></a><p>Crafted for the unforgettable.</p><small>© 2026 PARFESSENCE. ALL RIGHTS RESERVED.</small></footer>
     {selectedProduct && <div className="overlay detailOverlay" onClick={() => setSelectedProduct(null)}>

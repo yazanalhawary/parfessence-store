@@ -138,7 +138,21 @@ function Storefront() {
           <a className="goldbtn" href="#collection">EXPLORE THE COLLECTION <ArrowUpRight size={16} /></a>
           <div className="heroFoot"><span>01 / 03</span><span>CRAFTED TO BE REMEMBERED</span></div>
         </div>
-        <div className="heroArt"><div className="halo" /><div className="bottle"><div className="cap" /><div className="neck" /><div className="glass"><div className="liquid" /><div className="labelBottle"><small>PARFESSENCE</small><b>NO. 01</b><small>EAU DE PARFUM</small></div></div></div><div className="artCaption">THE SIGNATURE COLLECTION <span>01 — 06</span></div></div>
+        <div className="heroArt">
+          <div className="halo" />
+          <div className="heroPhotoFrame">
+            <img
+              className="heroPerfumePhoto"
+              src="https://www.myperfumeshop.ae/cdn/shop/files/lancome-la-nuit-tresor-leau-de-parfum-perfume-cologne-154308.jpg?v=1733353434&width=1000"
+              alt="Lancôme La Nuit Trésor Eau de Parfum"
+              loading="eager"
+              fetchPriority="high"
+            />
+            <div className="photoShade" />
+            <div className="photoBrand">PARFESSENCE <span>— THE ART OF SCENT</span></div>
+          </div>
+          <div className="artCaption">THE SIGNATURE COLLECTION <span>01 — 06</span></div>
+        </div>
       </section>
       <section className="intro" id="story"><span>01 — OUR PHILOSOPHY</span><p>Not simply a fragrance.<br /><em>A presence.</em></p><span>SCENT, WITH INTENTION.</span></section>
       <section className="collection" id="collection">

@@ -188,5 +188,6 @@ function Storefront() {
 
 
 export default function App() {
-  return window.location.pathname.startsWith('/admin') ? <AdminPanel /> : <Storefront />;
+  const isPasswordRecovery = window.location.search.includes('reset-password=true') || window.location.hash.includes('type=recovery');
+  return window.location.pathname.startsWith('/admin') || isPasswordRecovery ? <AdminPanel /> : <Storefront />;
 }

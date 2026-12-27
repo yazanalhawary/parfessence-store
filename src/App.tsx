@@ -33,6 +33,7 @@ function Storefront() {
   const [orderProductId, setOrderProductId] = useState('');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('featured');
   const [drawer, setDrawer] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -59,7 +60,7 @@ function Storefront() {
         .order('created_at', { ascending: false });
       if (!alive) return;
       if (error) setLoadError(error.message);
-      else setProducts((data ?? []).map((item: any) => ({ ...item, category: Array.isArray(item.categories) ? item.categories[0] ?? null : item.categories })));
+      else setProducts((data ?? []).map((item: any) => ({ ...item, notes_top: item.notes_top ?? [], notes_heart: item.notes_heart ?? [], notes_base: item.notes_base ?? [], stock_quantity: Number(item.stock_quantity ?? 0), price: Number(item.price ?? 0), category: Array.isArray(item.categories) ? item.categories[0] ?? null : item.categories })));
       setLoading(false);
     }
     loadProducts();
@@ -67,10 +68,18 @@ function Storefront() {
   }, []);
 
   const categories = useMemo(() => ['All', ...Array.from(new Set(products.map(p => p.category?.name).filter(Boolean) as string[]))], [products]);
-  const shown = useMemo(() => products.filter(p =>
-    (filter === 'All' || p.category?.name === filter) &&
-    (p.name + ' ' + (p.description ?? '') + ' ' + p.brand).toLowerCase().includes(query.toLowerCase())
-  ), [products, filter, query]);
+  const shown = useMemo(() => {
+    const result = products.filter(p =>
+      (filter === 'All' || p.category?.name === filter) &&
+      (p.name + ' ' + (p.description ?? '') + ' ' + (p.brand ?? '')).toLowerCase().includes(query.toLowerCase())
+    );
+    return result.sort((a, b) => {
+      if (sortBy === 'price-low') return a.price - b.price;
+      if (sortBy === 'price-high') return b.price - a.price;
+      if (sortBy === 'name') return a.name.localeCompare(b.name);
+      return Number(b.is_featured) - Number(a.is_featured);
+    });
+  }, [products, filter, query, sortBy]);
   const subtotal = cart.reduce((sum, p) => sum + Number(p.price), 0);
   const money = (value: number, currency = cart[0]?.currency || products[0]?.currency || 'SYP') =>
     new Intl.NumberFormat('en-US', { style: 'currency', currency: currency === 'SYP' ? 'SYP' : currency, maximumFractionDigits: 2 }).format(value);
@@ -164,7 +173,10 @@ function Storefront() {
         <div className="sectionHead"><div><p className="eyebrow">THE PARFESSENCE EDIT</p><h2>Find your <em>essence.</em></h2></div><p>Compositions for every mood,<br />moment and memory.</p></div>
         <div className="filters">
           <div className="filterBtns">{categories.map(category => <button className={filter === category ? 'active' : ''} onClick={() => setFilter(category)} key={category}>{category}</button>)}</div>
-          <label className="searchbox"><Search size={15} /><input id="search" placeholder="Search fragrances..." value={query} onChange={e => setQuery(e.target.value)} /></label>
+          <div className="collectionTools">
+            <label className="searchbox"><Search size={15} /><input id="search" placeholder="Search fragrances..." value={query} onChange={e => setQuery(e.target.value)} /></label>
+            <label className="sortbox"><span>SORT</span><select aria-label="Sort fragrances" value={sortBy} onChange={e => setSortBy(e.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A–Z</option></select></label>
+          </div>
         </div>
         {!isSupabaseConfigured && <p className="empty">Store database configuration is required before products can load.</p>}
         {loading && <p className="empty">Loading the collection...</p>}
@@ -173,7 +185,7 @@ function Storefront() {
           {shown.map((p, index) => <article className="product" key={p.id}>
             <div className="productVisual" style={{ '--tone': tones[index % tones.length] } as CSSProperties}>
               <div className="productAura" />
-              {p.image_url ? <img src={p.image_url} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div className="miniBottle"><div className="miniCap" /><div className="miniGlass"><span>PARFESSENCE</span><b>{p.name}</b><small>EAU DE PARFUM</small></div></div>}
+              {p.image_url ? <img src={p.image_url} alt={p.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div className="miniBottle"><div className="miniCap" /><div className="miniGlass"><span>PARFESSENCE</span><b>{p.name}</b><small>EAU DE PARFUM</small></div></div>}
               {p.is_featured && <span className="tag">FEATURED</span>}
               <button className="like" onClick={() => setLiked(v => v.includes(p.id) ? v.filter(x => x !== p.id) : [...v, p.id])}><Heart size={17} fill={liked.includes(p.id) ? 'currentColor' : 'none'} /></button>
               <button className="quickAdd" disabled={p.stock_quantity < 1} onClick={() => setCart(v => [...v, p])}>{p.stock_quantity > 0 ? <>ADD TO BAG <Plus size={14} /></> : 'OUT OF STOCK'}</button>
@@ -209,7 +221,7 @@ function Storefront() {
       <section className="detailModal" onClick={e => e.stopPropagation()}>
         <button className="iconbtn detailClose" onClick={() => setSelectedProduct(null)} aria-label="Close fragrance details"><X /></button>
         <div className="detailVisual" style={{ '--tone': tones[products.findIndex(p => p.id === selectedProduct.id) % tones.length] } as CSSProperties}>
-          {selectedProduct.image_url ? <img src={selectedProduct.image_url} alt={selectedProduct.name} /> : <div className="miniBottle"><div className="miniCap" /><div className="miniGlass"><span>PARFESSENCE</span><b>{selectedProduct.name}</b><small>EAU DE PARFUM</small></div></div>}
+          {selectedProduct.image_url ? <img src={selectedProduct.image_url} alt={selectedProduct.name} loading="lazy" /> : <div className="miniBottle"><div className="miniCap" /><div className="miniGlass"><span>PARFESSENCE</span><b>{selectedProduct.name}</b><small>EAU DE PARFUM</small></div></div>}
         </div>
         <div className="detailCopy">
           <p className="eyebrow">THE PARFESSENCE COLLECTION</p>

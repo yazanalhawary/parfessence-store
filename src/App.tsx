@@ -154,6 +154,7 @@ function Storefront() {
         status: 'pending'
       }).select('id,order_number').single();
       if (orderError) throw orderError;
+      savedOrderId = order.id;
 
       const items = cartLines.map(({ product, quantity }) => ({
         order_id: order.id,
@@ -164,12 +165,19 @@ function Storefront() {
         line_total: Number(product.price) * quantity
       }));
       const { error: itemsError } = await supabase.from('order_items').insert(items);
-      if (itemsError) throw itemsError;
+      if (itemsError) {
+        await supabase.from('orders').delete().eq('id', order.id);
+        savedOrderId = null;
+        throw itemsError;
+      }
 
       const lines = cartLines.map(({ product, quantity }, i) => `${i + 1}. ${product.name} × ${quantity} — ${money(Number(product.price) * quantity, product.currency)}`).join('\n');
       const message = `Hello PARFESSENCE, I would like to confirm order #${order.order_number}:\n\n${lines}\n\nTotal: ${money(subtotal, currency)}\n\nCustomer: ${customerName}\nPhone: ${customerPhone}\nCity: ${customerCity || 'Not specified'}\nAddress: ${customerAddress}\nNotes: ${orderNotes || 'None'}`;
       window.location.href = `https://wa.me/963945009444?text=${encodeURIComponent(message)}`;
     } catch (error) {
+      if (savedOrderId && supabase) {
+        await supabase.from('orders').delete().eq('id', savedOrderId);
+      }
       const message = error instanceof Error ? error.message : 'Could not submit your order.';
       alert(`Order could not be saved: ${message}`);
     } finally {

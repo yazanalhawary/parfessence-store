@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { ShoppingBag, Search, Menu, Heart, ArrowUpRight, Plus, X, Sparkles } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import AdminPanel from './Admin';
 
@@ -130,17 +131,17 @@ function Storefront() {
       </div>
     </header>
     <main>
-      <section className="hero">
-        <div className="heroCopy">
+      <motion.section className="hero" initial="hidden" animate="visible" variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.16, delayChildren: 0.12 } } }}>
+        <motion.div className="heroCopy" variants={{ hidden: { opacity: 0, x: -42 }, visible: { opacity: 1, x: 0, transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] } } }}>
           <p className="eyebrow"><Sparkles size={13} /> A NEW LANGUAGE OF FRAGRANCE</p>
           <h1>Leave a<br /><em>lasting</em> impression.</h1>
           <p className="heroText">Scent is the most intimate form of expression. Discover fragrances composed to become part of your story.</p>
           <a className="goldbtn" href="#collection">EXPLORE THE COLLECTION <ArrowUpRight size={16} /></a>
           <div className="heroFoot"><span>01 / 03</span><span>CRAFTED TO BE REMEMBERED</span></div>
-        </div>
-        <div className="heroArt">
+        </motion.div>
+        <motion.div className="heroArt" initial={{ opacity: 0, x: 35 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.05, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}>
           <div className="halo" />
-          <div className="heroPhotoFrame">
+          <motion.div className="heroPhotoFrame" animate={{ y: [0, -13, 0], rotate: [0, 0.35, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }} whileHover={{ scale: 1.035, transition: { duration: 0.45 } }}>
             <img
               className="heroPerfumePhoto"
               src="https://www.myperfumeshop.ae/cdn/shop/files/lancome-la-nuit-tresor-leau-de-parfum-perfume-cologne-154308.jpg?v=1733353434&width=1000"
@@ -150,12 +151,12 @@ function Storefront() {
             />
             <div className="photoShade" />
             <div className="photoBrand">PARFESSENCE <span>— THE ART OF SCENT</span></div>
-          </div>
+          </motion.div>
           <div className="artCaption">THE SIGNATURE COLLECTION <span>01 — 06</span></div>
-        </div>
-      </section>
-      <section className="intro" id="story"><span>01 — OUR PHILOSOPHY</span><p>Not simply a fragrance.<br /><em>A presence.</em></p><span>SCENT, WITH INTENTION.</span></section>
-      <section className="collection" id="collection">
+        </motion.div>
+      </motion.section>
+      <motion.section className="intro" id="story" initial={{ opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.8, ease: "easeOut" }}><span>01 — OUR PHILOSOPHY</span><p>Not simply a fragrance.<br /><em>A presence.</em></p><span>SCENT, WITH INTENTION.</span></motion.section>
+      <motion.section className="collection" id="collection" initial={{ opacity: 0, y: 45 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.85, ease: "easeOut" }}>
         <div className="sectionHead"><div><p className="eyebrow">THE PARFESSENCE EDIT</p><h2>Find your <em>essence.</em></h2></div><p>Compositions for every mood,<br />moment and memory.</p></div>
         <div className="filters">
           <div className="filterBtns">{categories.map(category => <button className={filter === category ? 'active' : ''} onClick={() => setFilter(category)} key={category}>{category}</button>)}</div>
@@ -178,8 +179,8 @@ function Storefront() {
           </article>)}
         </div>}
         {!loading && !loadError && shown.length === 0 && <p className="empty">No fragrances found. Add products from the admin dashboard or try another search.</p>}
-      </section>
-      <section className="quote" id="journal"><p className="eyebrow">THE SCENT JOURNAL · 001</p><h2>“A fragrance is the<br /><em>invisible signature</em><br />you leave behind.”</h2><a href="#collection">DISCOVER THE WORLD OF SCENT <ArrowUpRight size={15} /></a></section>
+      </motion.section>
+      <motion.section className="quote" id="journal" initial={{ opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.8, ease: "easeOut" }}><p className="eyebrow">THE SCENT JOURNAL · 001</p><h2>“A fragrance is the<br /><em>invisible signature</em><br />you leave behind.”</h2><a href="#collection">DISCOVER THE WORLD OF SCENT <ArrowUpRight size={15} /></a></motion.section>
     </main>
     <footer><a className="wordmark" href="#">PARFESSENCE<span>THE ART OF SCENT</span></a><p>Crafted for the unforgettable.</p><small>© 2026 PARFESSENCE. ALL RIGHTS RESERVED.</small></footer>
     {drawer && <div className="overlay" onClick={() => setDrawer(false)}><aside className="drawer" onClick={e => e.stopPropagation()}>

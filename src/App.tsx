@@ -80,7 +80,29 @@ function Storefront() {
       return Number(b.is_featured) - Number(a.is_featured);
     });
   }, [products, filter, query, sortBy]);
-  const subtotal = cart.reduce((sum, p) => sum + Number(p.price), 0);
+  const cartLines = useMemo(() => {
+    const grouped = new Map<string, { product: Product; quantity: number }>();
+    cart.forEach(product => {
+      const current = grouped.get(product.id);
+      grouped.set(product.id, { product, quantity: (current?.quantity ?? 0) + 1 });
+    });
+    return Array.from(grouped.values());
+  }, [cart]);
+  const subtotal = cartLines.reduce((sum, line) => sum + Number(line.product.price) * line.quantity, 0);
+  const addToCart = (product: Product) => {
+    const quantityInCart = cart.filter(item => item.id === product.id).length;
+    if (quantityInCart >= product.stock_quantity) {
+      alert('The available quantity for this fragrance is already in your bag.');
+      return;
+    }
+    setCart(current => [...current, product]);
+  };
+  const removeFromCart = (productId: string) => {
+    setCart(current => {
+      const index = current.findIndex(item => item.id === productId);
+      return index < 0 ? current : current.filter((_, i) => i !== index);
+    });
+  };
   const money = (value: number, currency = cart[0]?.currency || products[0]?.currency || 'SYP') =>
     new Intl.NumberFormat('en-US', { style: 'currency', currency: currency === 'SYP' ? 'SYP' : currency, maximumFractionDigits: 2 }).format(value);
 
@@ -107,13 +129,13 @@ function Storefront() {
       }).select('id,order_number').single();
       if (orderError) throw orderError;
 
-      const items = cart.map(product => ({
+      const items = cartLines.map(({ product, quantity }) => ({
         order_id: order.id,
         product_id: product.id,
         product_name: product.name,
         unit_price: Number(product.price),
-        quantity: 1,
-        line_total: Number(product.price)
+        quantity,
+        line_total: Number(product.price) * quantity
       }));
       const { error: itemsError } = await supabase.from('order_items').insert(items);
       if (itemsError) throw itemsError;
@@ -188,7 +210,7 @@ function Storefront() {
               {p.image_url ? <img src={p.image_url} alt={p.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div className="miniBottle"><div className="miniCap" /><div className="miniGlass"><span>PARFESSENCE</span><b>{p.name}</b><small>EAU DE PARFUM</small></div></div>}
               {p.is_featured && <span className="tag">FEATURED</span>}
               <button className="like" onClick={() => setLiked(v => v.includes(p.id) ? v.filter(x => x !== p.id) : [...v, p.id])}><Heart size={17} fill={liked.includes(p.id) ? 'currentColor' : 'none'} /></button>
-              <button className="quickAdd" disabled={p.stock_quantity < 1} onClick={() => setCart(v => [...v, p])}>{p.stock_quantity > 0 ? <>ADD TO BAG <Plus size={14} /></> : 'OUT OF STOCK'}</button>
+              <button className="quickAdd" disabled={p.stock_quantity < 1} onClick={() => addToCart(p)}>{p.stock_quantity > 0 ? <>ADD TO BAG <Plus size={14} /></> : 'OUT OF STOCK'}</button>
             </div>
             <div className="productInfo"><div><h3>{p.name}</h3><p>{p.category?.name ?? p.brand ?? 'PARFESSENCE'}</p></div><strong>{money(Number(p.price), p.currency)}</strong></div><button className="detailsLink" onClick={() => setSelectedProduct(p)}>VIEW FRAGRANCE DETAILS <ArrowUpRight size={13} /></button>
             <p className="notes">{p.description || [...p.notes_top, ...p.notes_heart, ...p.notes_base].join(' · ')}</p>
@@ -208,7 +230,7 @@ function Storefront() {
             <option value="">Choose a fragrance</option>
             {products.map(p => <option key={p.id} value={p.id}>{p.name} — {money(Number(p.price), p.currency)}</option>)}
           </select>
-          <button className="goldbtn" disabled={!orderProductId} onClick={() => { const chosen = products.find(p => p.id === orderProductId); if (chosen) { setCart(v => [...v, chosen]); setDrawer(true); } }}>
+          <button className="goldbtn" disabled={!orderProductId} onClick={() => { const chosen = products.find(p => p.id === orderProductId); if (chosen) { addToCart(chosen); setDrawer(true); } }}>
             CONTINUE TO ORDER <ArrowUpRight size={16} />
           </button>
           <span>Secure your selection, then add delivery details.</span>
@@ -235,14 +257,14 @@ function Storefront() {
             {selectedProduct.notes_base.length > 0 && <div><span>BASE NOTES</span><p>{selectedProduct.notes_base.join(' · ')}</p></div>}
           </div>
           <p className="detailSize">{selectedProduct.size_ml ? `${selectedProduct.size_ml} ML` : 'EAU DE PARFUM'} · {selectedProduct.stock_quantity > 0 ? 'AVAILABLE' : 'CURRENTLY UNAVAILABLE'}</p>
-          <button className="goldbtn detailAdd" disabled={selectedProduct.stock_quantity < 1} onClick={() => { setCart(v => [...v, selectedProduct]); setSelectedProduct(null); setDrawer(true); }}>ADD TO YOUR BAG <ShoppingBag size={15} /></button>
+          <button className="goldbtn detailAdd" disabled={selectedProduct.stock_quantity < 1} onClick={() => { addToCart(selectedProduct); setSelectedProduct(null); setDrawer(true); }}>ADD TO YOUR BAG <ShoppingBag size={15} /></button>
         </div>
       </section>
     </div>}
     {drawer && <div className="overlay" onClick={() => setDrawer(false)}><aside className="drawer" onClick={e => e.stopPropagation()}>
       <div className="drawerHead"><h2>Your bag <span>({cart.length})</span></h2><button className="iconbtn" onClick={() => setDrawer(false)}><X /></button></div>
       {cart.length === 0 ? <div className="emptyBag">Your bag is waiting for something unforgettable.</div> : <>
-        <div className="cartRows">{cart.map((p, i) => <div className="cartRow" key={`${p.id}-${i}`}><div className="cartThumb" style={{ background: tones[i % tones.length] }} /><div><b>{p.name}</b><small>{p.category?.name ?? p.brand}</small><strong>{money(Number(p.price), p.currency)}</strong></div><button className="iconbtn" onClick={() => setCart(v => v.filter((_, j) => j !== i))}><X size={16} /></button></div>)}</div>
+        <div className="cartRows">{cartLines.map(({ product: p, quantity }, i) => <div className="cartRow" key={p.id}><div className="cartThumb" style={{ background: tones[i % tones.length] }}>{p.image_url && <img src={p.image_url} alt="" loading="lazy" />}</div><div className="cartLineInfo"><b>{p.name}</b><small>{p.category?.name ?? p.brand}</small><strong>{money(Number(p.price) * quantity, p.currency)}</strong><div className="quantityControl"><button aria-label={`Decrease ${p.name} quantity`} onClick={() => removeFromCart(p.id)}>−</button><span>{quantity}</span><button aria-label={`Increase ${p.name} quantity`} disabled={quantity >= p.stock_quantity} onClick={() => addToCart(p)}>+</button></div></div><button className="iconbtn" aria-label={`Remove ${p.name}`} onClick={() => setCart(v => v.filter(item => item.id !== p.id))}><X size={16} /></button></div>)}</div>
         <div className="subtotal"><span>Subtotal</span><b>{money(subtotal)}</b></div>
         <div className="orderForm"><h3>Delivery details</h3>
           <input aria-label="Full name" placeholder="Full name" value={customerName} onChange={e => setCustomerName(e.target.value)} />

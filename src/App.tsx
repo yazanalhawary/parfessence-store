@@ -28,6 +28,8 @@ function Storefront() {
   const [products, setProducts] = useState<Product[]>([]);
   const [cart, setCart] = useState<Product[]>([]);
   const [liked, setLiked] = useState<string[]>([]);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [orderProductId, setOrderProductId] = useState('');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
   const [drawer, setDrawer] = useState(false);
@@ -123,7 +125,7 @@ function Storefront() {
       <button className="iconbtn mobileOnly" onClick={() => setMobile(!mobile)} aria-label="Toggle menu"><Menu /></button>
       <a className="wordmark" href="#">PARFESSENCE<span>THE ART OF SCENT</span></a>
       <nav className={mobile ? 'navlinks open' : 'navlinks'}>
-        <a href="#collection">SHOP ALL</a><a href="#story">OUR PHILOSOPHY</a><a href="#journal">THE SCENT JOURNAL</a>
+        <a href="#collection">SHOP ALL</a><a href="#story">OUR PHILOSOPHY</a><a href="#order">ORDER NOW</a><a href="#journal">THE SCENT JOURNAL</a>
       </nav>
       <div className="navtools">
         <button className="iconbtn" onClick={() => document.getElementById('search')?.focus()} aria-label="Search"><Search /></button>
@@ -174,15 +176,55 @@ function Storefront() {
               <button className="like" onClick={() => setLiked(v => v.includes(p.id) ? v.filter(x => x !== p.id) : [...v, p.id])}><Heart size={17} fill={liked.includes(p.id) ? 'currentColor' : 'none'} /></button>
               <button className="quickAdd" disabled={p.stock_quantity < 1} onClick={() => setCart(v => [...v, p])}>{p.stock_quantity > 0 ? <>ADD TO BAG <Plus size={14} /></> : 'OUT OF STOCK'}</button>
             </div>
-            <div className="productInfo"><div><h3>{p.name}</h3><p>{p.category?.name ?? p.brand ?? 'PARFESSENCE'}</p></div><strong>{money(Number(p.price), p.currency)}</strong></div>
+            <div className="productInfo"><div><h3>{p.name}</h3><p>{p.category?.name ?? p.brand ?? 'PARFESSENCE'}</p></div><strong>{money(Number(p.price), p.currency)}</strong></div><button className="detailsLink" onClick={() => setSelectedProduct(p)}>VIEW FRAGRANCE DETAILS <ArrowUpRight size={13} /></button>
             <p className="notes">{p.description || [...p.notes_top, ...p.notes_heart, ...p.notes_base].join(' · ')}</p>
           </article>)}
         </div>}
         {!loading && !loadError && shown.length === 0 && <p className="empty">No fragrances found. Add products from the admin dashboard or try another search.</p>}
       </motion.section>
+      <motion.section className="orderSection" id="order" initial={{ opacity: 0, y: 42 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, ease: "easeOut" }}>
+        <div className="orderIntro">
+          <p className="eyebrow">A PERSONALIZED EXPERIENCE</p>
+          <h2>Your next signature<br /><em>starts here.</em></h2>
+          <p>Choose the fragrance that speaks to you. We’ll guide you through a simple, personal ordering experience.</p>
+        </div>
+        <div className="orderSelector">
+          <label htmlFor="order-fragrance">SELECT YOUR FRAGRANCE</label>
+          <select id="order-fragrance" value={orderProductId} onChange={e => setOrderProductId(e.target.value)}>
+            <option value="">Choose a fragrance</option>
+            {products.map(p => <option key={p.id} value={p.id}>{p.name} — {money(Number(p.price), p.currency)}</option>)}
+          </select>
+          <button className="goldbtn" disabled={!orderProductId} onClick={() => { const chosen = products.find(p => p.id === orderProductId); if (chosen) { setCart(v => [...v, chosen]); setDrawer(true); } }}>
+            CONTINUE TO ORDER <ArrowUpRight size={16} />
+          </button>
+          <span>Secure your selection, then add delivery details.</span>
+        </div>
+      </motion.section>
       <motion.section className="quote" id="journal" initial={{ opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.8, ease: "easeOut" }}><p className="eyebrow">THE SCENT JOURNAL · 001</p><h2>“A fragrance is the<br /><em>invisible signature</em><br />you leave behind.”</h2><a href="#collection">DISCOVER THE WORLD OF SCENT <ArrowUpRight size={15} /></a></motion.section>
     </main>
     <footer><a className="wordmark" href="#">PARFESSENCE<span>THE ART OF SCENT</span></a><p>Crafted for the unforgettable.</p><small>© 2026 PARFESSENCE. ALL RIGHTS RESERVED.</small></footer>
+    {selectedProduct && <div className="overlay detailOverlay" onClick={() => setSelectedProduct(null)}>
+      <section className="detailModal" onClick={e => e.stopPropagation()}>
+        <button className="iconbtn detailClose" onClick={() => setSelectedProduct(null)} aria-label="Close fragrance details"><X /></button>
+        <div className="detailVisual" style={{ '--tone': tones[products.findIndex(p => p.id === selectedProduct.id) % tones.length] } as CSSProperties}>
+          {selectedProduct.image_url ? <img src={selectedProduct.image_url} alt={selectedProduct.name} /> : <div className="miniBottle"><div className="miniCap" /><div className="miniGlass"><span>PARFESSENCE</span><b>{selectedProduct.name}</b><small>EAU DE PARFUM</small></div></div>}
+        </div>
+        <div className="detailCopy">
+          <p className="eyebrow">THE PARFESSENCE COLLECTION</p>
+          <h2>{selectedProduct.name}</h2>
+          <p className="detailBrand">{selectedProduct.brand || selectedProduct.category?.name || 'PARFESSENCE'}</p>
+          <strong className="detailPrice">{money(Number(selectedProduct.price), selectedProduct.currency)}</strong>
+          <p className="detailDescription">{selectedProduct.description || 'A distinctive fragrance selected to become part of your signature.'}</p>
+          <div className="noteGroups">
+            {selectedProduct.notes_top.length > 0 && <div><span>TOP NOTES</span><p>{selectedProduct.notes_top.join(' · ')}</p></div>}
+            {selectedProduct.notes_heart.length > 0 && <div><span>HEART NOTES</span><p>{selectedProduct.notes_heart.join(' · ')}</p></div>}
+            {selectedProduct.notes_base.length > 0 && <div><span>BASE NOTES</span><p>{selectedProduct.notes_base.join(' · ')}</p></div>}
+          </div>
+          <p className="detailSize">{selectedProduct.size_ml ? `${selectedProduct.size_ml} ML` : 'EAU DE PARFUM'} · {selectedProduct.stock_quantity > 0 ? 'AVAILABLE' : 'CURRENTLY UNAVAILABLE'}</p>
+          <button className="goldbtn detailAdd" disabled={selectedProduct.stock_quantity < 1} onClick={() => { setCart(v => [...v, selectedProduct]); setSelectedProduct(null); setDrawer(true); }}>ADD TO YOUR BAG <ShoppingBag size={15} /></button>
+        </div>
+      </section>
+    </div>}
     {drawer && <div className="overlay" onClick={() => setDrawer(false)}><aside className="drawer" onClick={e => e.stopPropagation()}>
       <div className="drawerHead"><h2>Your bag <span>({cart.length})</span></h2><button className="iconbtn" onClick={() => setDrawer(false)}><X /></button></div>
       {cart.length === 0 ? <div className="emptyBag">Your bag is waiting for something unforgettable.</div> : <>

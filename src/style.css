@@ -8,21 +8,16 @@
 
 /* PARFESSENCE cinematic hero refresh */
 .hero{position:relative;overflow:hidden;isolation:isolate}
-.hero:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(115deg,transparent 38%,#d9ad3508 68%,transparent 100%);animation:heroSheen 12s ease-in-out infinite}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(115deg,transparent 38%,#d9ad3518 68%,transparent 100%);animation:heroSheen 12s ease-in-out infinite}
 .heroCopy,.heroArt{z-index:1}
-.heroCopy .eyebrow{animation:heroRise .8s .08s both}
-.heroCopy h1{animation:heroRise 1s .2s both}
-.heroCopy .heroText{animation:heroRise .9s .36s both}
-.heroCopy .goldbtn{animation:heroRise .9s .5s both;transition:transform .35s,box-shadow .35s,background .35s}
+.heroCopy .goldbtn{transition:transform .35s,box-shadow .35s,background .35s}
 .heroCopy .goldbtn:hover{transform:translateY(-4px);box-shadow:0 12px 35px #d9ad3540;background:#f0d78d}
-.heroFoot{animation:heroRise .9s .65s both}
-.heroPhotoFrame{position:relative;z-index:1;width:min(76%,490px);height:min(520px,72vw);min-height:390px;max-height:520px;overflow:hidden;border:1px solid #d9ad3566;border-radius:48% 48% 8px 8px;box-shadow:0 35px 90px #08030d99;animation:photoFloat 7s ease-in-out infinite,heroPhotoIn 1.25s .15s both;background:#28142f}
+.heroPhotoFrame{position:relative;z-index:1;width:min(76%,490px);height:min(520px,72vw);min-height:390px;max-height:520px;overflow:hidden;border:1px solid #d9ad3566;border-radius:48% 48% 8px 8px;box-shadow:0 35px 90px #08030d99;background:#28142f}
 .heroPerfumePhoto{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1s}
 .heroPhotoFrame:hover .heroPerfumePhoto{transform:scale(1.07);filter:saturate(1.08)}
 .photoShade{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#160d20b8);pointer-events:none}
 .photoBrand{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#f9f6f1;font:500 10px 'DM Sans';letter-spacing:3px;text-shadow:0 2px 12px #000}
 .photoBrand span{display:block;margin-top:7px;color:#e8d6a5;font-size:7px;letter-spacing:2px}
-.heroArt .halo{animation:haloPulse 8s ease-in-out infinite}
 .artCaption{z-index:2}
 .collection .productCard,.collection .product-card{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
 .collection .productCard:hover,.collection .product-card:hover{transform:translateY(-8px)}
@@ -34,4 +29,4 @@
 @keyframes heroSheen{0%,100%{opacity:.25;transform:translateX(-5%)}50%{opacity:.8;transform:translateX(5%)}}
 @media(max-width:850px){.hero{grid-template-columns:1fr;min-height:unset}.heroCopy{padding:76px 9% 28px}.heroArt{min-height:470px}.heroPhotoFrame{width:min(72%,410px);height:430px;min-height:0}.artCaption{bottom:24px}}
 @media(max-width:520px){.heroCopy{padding:62px 7% 20px}.hero h1{font-size:clamp(54px,15vw,76px)}.heroArt{min-height:390px}.heroPhotoFrame{width:min(76%,330px);height:355px}.artCaption{left:7%;right:7%;font-size:7px;letter-spacing:1.2px}}
-@media(prefers-reduced-motion:reduce){.hero:before,.heroCopy .eyebrow,.heroCopy h1,.heroCopy .heroText,.heroCopy .goldbtn,.heroFoot,.heroPhotoFrame,.heroArt .halo{animation:none!important;transition:none!important}.heroCopy .eyebrow,.heroCopy h1,.heroCopy .heroText,.heroCopy .goldbtn,.heroFoot{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.hero:before{animation:none!important}.heroCopy .goldbtn,.heroPhotoFrame{transition:none!important}}

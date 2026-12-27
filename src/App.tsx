@@ -112,8 +112,34 @@ function Storefront() {
       return;
     }
     if (!supabase || cart.length === 0 || sending) return;
+    const currencies = new Set(cartLines.map(({ product }) => product.currency || 'SYP'));
+    if (currencies.size !== 1) {
+      alert('Please place separate orders for fragrances with different currencies.');
+      return;
+    }
+    if (cartLines.some(({ product, quantity }) => quantity < 1 || quantity > product.stock_quantity || !Number.isFinite(Number(product.price)) || Number(product.price) < 0)) {
+      alert('One or more quantities or prices are no longer valid. Please review your bag.');
+      return;
+    }
     setSending(true);
+    let savedOrderId: string | null = null;
     try {
+      const productIds = cartLines.map(({ product }) => product.id);
+      const { data: latestProducts, error: stockError } = await supabase
+        .from('products')
+        .select('id,price,stock_quantity,is_active')
+        .in('id', productIds);
+      if (stockError) throw stockError;
+      const latestById = new Map((latestProducts ?? []).map((product: any) => [product.id, product]));
+      for (const { product, quantity } of cartLines) {
+        const latest = latestById.get(product.id);
+        if (!latest || !latest.is_active || Number(latest.stock_quantity ?? 0) < quantity) {
+          throw new Error(`${product.name} is no longer available in the requested quantity.`);
+        }
+        if (Number(latest.price) !== Number(product.price)) {
+          throw new Error(`The price of ${product.name} has changed. Please refresh your bag before ordering.`);
+        }
+      }
       const currency = cart[0].currency || 'SYP';
       const { data: order, error: orderError } = await supabase.from('orders').insert({
         customer_name: customerName.trim(),

@@ -64,3 +64,7 @@
 .detailAdd{margin-top:auto}
 @media(max-width:760px){.orderSection{grid-template-columns:1fr;gap:28px;padding:75px 7%}.orderSelector{padding:22px}.detailModal{grid-template-columns:1fr;max-height:92vh}.detailVisual,.detailVisual>img{min-height:280px;height:280px}.detailCopy{padding:30px 24px}.detailCopy h2{font-size:36px}}
 @media(prefers-reduced-motion:reduce){.detailsLink{transition:none}}
+
+/* Collection controls and resilient product data */
+.collectionTools{display:flex;align-items:center;gap:22px}.sortbox{display:flex;align-items:center;gap:8px;color:#8a8189}.sortbox span{font-size:8px;letter-spacing:1.4px}.sortbox select{border:0;background:transparent;color:#4b2860;font:10px 'DM Sans';outline-color:#d9ad35;max-width:155px;cursor:pointer}.productVisual>img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}.product:hover .productVisual>img{transform:scale(1.045)}.productVisual:has(>img){background:#25182c}
+@media(max-width:760px){.filters{align-items:flex-start;gap:14px;flex-direction:column}.filterBtns{max-width:100%;overflow-x:auto;padding-bottom:4px}.collectionTools{width:100%;justify-content:space-between;gap:10px}.sortbox select{max-width:130px}.searchbox input{width:min(34vw,160px)}}

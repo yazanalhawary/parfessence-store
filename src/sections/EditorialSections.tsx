@@ -34,15 +34,6 @@ const families = [
 export default function EditorialSections() {
   return (
     <>
-      <section className="editorialPromise" aria-label="PARFESSENCE philosophy">
-        <div className="promiseMark"><Droplets size={20} strokeWidth={1.2} /></div>
-        <p className="editorialKicker">BEYOND THE FIRST IMPRESSION</p>
-        <h2>Some things are seen.<br /><em>Others are remembered.</em></h2>
-        <p className="promiseText">We believe fragrance is more than a finishing touch. It is atmosphere, memory and identity — composed in a single, unforgettable detail.</p>
-        <a href="#collection" className="editorialTextLink">FIND YOUR SIGNATURE <ArrowUpRight size={15} /></a>
-        <span className="promiseIndex">P / 001</span>
-      </section>
-
       <section className="scentFamilies" aria-labelledby="families-title">
         <div className="familiesHeading">
           <div>
@@ -69,7 +60,7 @@ export default function EditorialSections() {
         </div>
       </section>
 
-      <section className="craftNote">
+      <section className="craftNote" id="story">
         <div className="craftImage">
           <img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1200&q=85" alt="Perfume bottle and fragrance ingredients" loading="lazy" />
           <span>THE ART OF SCENT — EST. 2026</span>
@@ -87,11 +78,6 @@ export default function EditorialSections() {
         </div>
       </section>
 
-      <section className="editorialClosing">
-        <p className="editorialKicker">YOUR STORY, IN EVERY NOTE</p>
-        <h2>Make it <em>unforgettable.</em></h2>
-        <a href="#collection" className="goldbtn">SHOP THE COLLECTION <ArrowUpRight size={16} /></a>
-      </section>
     </>
   );
 }

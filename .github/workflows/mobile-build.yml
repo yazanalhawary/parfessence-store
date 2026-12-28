@@ -85,12 +85,19 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent App.app "$GITHUB_WORKSPACE/build/PARFESSENCE-iOS-Simulator.zip"
       - name: Build unsigned iOS device archive
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -configuration Release -archivePath build/PARFESSENCE-unsigned.xcarchive CODE_SIGNING_ALLOWED=NO archive
+      - name: Package unsigned IPA for free Apple ID signing
+        run: |
+          mkdir -p build/ipa/Payload
+          ditto build/PARFESSENCE-unsigned.xcarchive/Products/Applications/App.app build/ipa/Payload/App.app
+          cd build/ipa
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/build/PARFESSENCE-unsigned.ipa" Payload
       - name: Upload iOS artifacts
         uses: actions/upload-artifact@v4
         with:
           name: parfessence-ios-unsigned
           path: |
             build/PARFESSENCE-iOS-Simulator.zip
+            build/PARFESSENCE-unsigned.ipa
             build/PARFESSENCE-unsigned.xcarchive
           if-no-files-found: error
           retention-days: 14
